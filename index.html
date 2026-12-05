@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExamCraft</title>
+<meta name="description" content="Make school exams by hand or from a PDF or Word file.">
+<meta name="theme-color" content="#2557d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Startup loading -->
+<div id="splash" role="status" aria-live="polite">
+  <div class="splash-inner">
+    <svg class="splash-art" viewBox="0 0 220 180" aria-hidden="true">
+      <ellipse cx="110" cy="166" rx="78" ry="8" fill="#000" opacity=".12"/>
+      <g class="paper">
+        <rect x="52" y="20" width="116" height="140" rx="10" fill="#fff"/>
+        <rect x="52" y="20" width="116" height="22" rx="10" fill="#ffd043"/>
+        <rect x="52" y="32" width="116" height="10" fill="#ffd043"/>
+        <g class="lines" stroke="#c9d6f5" stroke-width="5" stroke-linecap="round">
+          <line x1="68" y1="62" x2="150" y2="62"/><line x1="68" y1="84" x2="138" y2="84"/>
+          <line x1="68" y1="106" x2="146" y2="106"/><line x1="68" y1="128" x2="124" y2="128"/>
+        </g>
+        <g class="ticks" fill="none" stroke="#2557d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M150 80 l5 6 l10 -13"/><path d="M150 124 l5 6 l10 -13"/>
+        </g>
+      </g>
+      <g class="pencil">
+        <rect x="150" y="40" width="16" height="78" rx="3" fill="#ff7a59" transform="rotate(28 158 79)"/>
+        <rect x="150" y="40" width="16" height="12" rx="3" fill="#f2b8c6" transform="rotate(28 158 79)"/>
+        <path d="M150 118 h16 l-8 16z" fill="#f6d7a7" transform="rotate(28 158 79)"/>
+        <path d="M155.5 129 h5 l-2.5 5z" fill="#33363d" transform="rotate(28 158 79)"/>
+      </g>
+    </svg>
+    <h1 class="splash-name">ExamCraft</h1>
+    <p class="splash-tag">Make a test in minutes, not hours</p>
+    <div class="bar" aria-hidden="true"><span id="splashBar"></span></div>
+    <p class="splash-step" id="splashStep">Sharpening pencils…</p>
+  </div>
+</div>
+
+<header class="top">
+  <a class="brand" href="#home" aria-label="ExamCraft home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="4" width="26" height="32" rx="5" fill="#fff"/><rect x="6" y="4" width="26" height="8" rx="4" fill="#ffd043"/><path d="M12 20h14M12 26h9" stroke="#2557d6" stroke-width="3" stroke-linecap="round"/><path d="M25 25l3 3 6-7" stroke="#ff7a59" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>ExamCraft</span>
+  </a>
+  <nav class="nav">
+    <a href="#home" data-nav="home">Create</a>
+    <a href="#library" data-nav="library">My exams <b id="libCount" class="pill-n"></b></a>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- Home: choose how to create -->
+  <section class="view" id="view-home">
+    <div class="hero band">
+      <div class="hero-copy">
+        <h1>What kind of exam are we making today?</h1>
+        <p>Write every item yourself, or upload a lesson file and let ExamCraft draft the questions for you to check.</p>
+      </div>
+      <div class="modes">
+        <a class="mode" href="#manual">
+          <svg class="mode-art" viewBox="0 0 160 110" aria-hidden="true">
+            <rect x="18" y="12" width="92" height="88" rx="10" fill="#fff"/>
+            <g stroke="#c9d6f5" stroke-width="5" stroke-linecap="round"><line x1="32" y1="34" x2="94" y2="34"/><line x1="32" y1="54" x2="86" y2="54"/><line x1="32" y1="74" x2="70" y2="74"/></g>
+            <g transform="translate(-4 4) rotate(35 120 55)"><rect x="112" y="6" width="15" height="74" rx="3" fill="#2557d6"/><rect x="112" y="6" width="15" height="10" rx="3" fill="#ff7a59"/><path d="M112 80h15l-7.5 15z" fill="#f6d7a7"/><path d="M117.5 90h4l-2 5z" fill="#33363d"/></g>
+          </svg>
+          <span class="mode-t">Manually</span>
+          <span class="mode-d">Add each item, its answer type and choices, then create.</span>
+          <span class="mode-go">Start writing</span>
+        </a>
+        <a class="mode mode-auto" href="#auto">
+          <svg class="mode-art" viewBox="0 0 160 110" aria-hidden="true">
+            <path d="M14 14h44l16 16v66a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#fff"/>
+            <path d="M58 14v16h16" fill="#c9d6f5"/>
+            <text x="20" y="80" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#ff7a59">PDF</text>
+            <g stroke="#c9d6f5" stroke-width="4" stroke-linecap="round"><line x1="20" y1="44" x2="62" y2="44"/><line x1="20" y1="56" x2="54" y2="56"/></g>
+            <path d="M82 58h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M96 50l9 8-9 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="sparkle" fill="#ffd043"><path d="M132 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M148 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+            <g><rect x="114" y="46" width="38" height="12" rx="6" fill="#fff"/><rect x="114" y="64" width="38" height="12" rx="6" fill="#fff"/><rect x="114" y="82" width="38" height="12" rx="6" fill="#fff"/><circle cx="121" cy="52" r="3" fill="#2557d6"/><circle cx="121" cy="70" r="3" fill="#2557d6"/><circle cx="121" cy="88" r="3" fill="#2557d6"/></g>
+          </svg>
+          <span class="mode-t">Automatic</span>
+          <span class="mode-d">Upload a PDF or Word file, pick the answer types, and get questions.</span>
+          <span class="mode-go">Upload a lesson</span>
+        </a>
+      </div>
+    </div>
+    <div class="band band-soft">
+      <h2 class="h2">Answer types you can use</h2>
+      <div class="types">
+        <div class="type"><span class="tag t-mc">A B C D</span><b>Multiple choice</b><span>Four choices, one correct letter.</span></div>
+        <div class="type"><span class="tag t-tf">T / F</span><b>True or false</b><span>Students decide if a statement is right.</span></div>
+        <div class="type"><span class="tag t-id">ID</span><b>Identification</b><span>Students write the term being described.</span></div>
+        <div class="type"><span class="tag t-enum">1 2 3</span><b>Enumeration</b><span>Students list the items asked for.</span></div>
+      </div>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <!-- Automatic -->
+  <section class="view" id="view-auto">
+    <div class="band">
+      <a class="back" href="#home">Back</a>
+      <h1 class="h1">Make questions from a file</h1>
+      <ol class="steps" aria-label="Steps">
+        <li class="on" data-step="1">Upload</li><li data-step="2">Answer types</li><li data-step="3">Review</li>
+      </ol>
+
+      <div class="card" id="autoStep1">
+        <label class="drop" id="drop" for="fileIn">
+          <input type="file" id="fileIn" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 8h22l12 12v34a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="var(--paper)" stroke="var(--blue)" stroke-width="3"/><path d="M38 8v12h12" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M31 46V28m-7 7l7-7 7 7" fill="none" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>Drop a PDF or Word file here</b>
+          <span>or tap to choose one (.pdf, .docx or .txt)</span>
+        </label>
+        <div class="or"><span>or</span></div>
+        <div class="field">
+          <label for="pasteIn">Paste lesson text</label>
+          <textarea id="pasteIn" rows="5" placeholder="Paste notes, a reading passage or a reviewer here…"></textarea>
+        </div>
+        <div class="row-end">
+          <button class="btn ghost" type="button" id="sampleBtn">Try a sample lesson</button>
+          <button class="btn" type="button" id="useTextBtn">Use this text</button>
+        </div>
+        <p class="msg" id="fileMsg" role="alert"></p>
+      </div>
+
+      <div class="card" id="autoStep2" hidden>
+        <div class="file-chip" id="fileChip"></div>
+        <h2 class="h2">Choose the answer types</h2>
+        <p class="sub">Turn on one type, or mix several. Set how many items you want of each.</p>
+        <div class="presets">
+          <button class="chip" type="button" data-preset="mc">All multiple choice</button>
+          <button class="chip" type="button" data-preset="tf">All true or false</button>
+          <button class="chip" type="button" data-preset="mix">Mixed</button>
+        </div>
+        <div class="mixer" id="mixer"></div>
+        <div class="total" id="mixTotal"></div>
+        <div class="row-end">
+          <button class="btn ghost" type="button" id="changeFile">Change file</button>
+          <button class="btn big" type="button" id="genBtn">Generate questions</button>
+        </div>
+        <p class="msg" id="genMsg" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manual -->
+  <section class="view" id="view-manual">
+    <div class="band">
+      <a class="back" href="#home">Back</a>
+      <h1 class="h1">Write your exam</h1>
+      <div class="manual">
+        <div class="card editor-card">
+          <h2 class="h2" id="edTitle">Add item 1</h2>
+          <div id="manualEditor"></div>
+        </div>
+        <aside class="card list-card">
+          <div class="list-head"><h2 class="h2">Items</h2><span class="muted" id="manCount">None yet</span></div>
+          <ol class="mini-list" id="manList"></ol>
+          <button class="btn big full" type="button" id="createBtn" disabled>Create exam</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review -->
+  <section class="view" id="view-review">
+    <div class="review-head band">
+      <div class="paper-head">
+        <input class="title-in" id="exTitle" aria-label="Exam title" placeholder="Exam title">
+        <div class="meta-row">
+          <label>Subject <input id="exSubject" placeholder="e.g. Science"></label>
+          <label>Grade / section <input id="exGrade" placeholder="e.g. Grade 5 Rizal"></label>
+        </div>
+        <textarea id="exInstr" rows="2" aria-label="Instructions" placeholder="General instructions for students"></textarea>
+      </div>
+      <div class="review-tools">
+        <div class="stats" id="exStats"></div>
+        <div class="tool-row">
+          <label class="switch"><input type="checkbox" id="showKey" checked><span></span>Show answers</label>
+          <button class="btn ghost sm" type="button" id="addItemBtn">Add item</button>
+          <button class="btn ghost sm" type="button" id="printBtn">Print</button>
+          <button class="btn ghost sm" type="button" id="copyBtn">Copy as text</button>
+          <button class="btn sm" type="button" id="saveBtn">Save exam</button>
+        </div>
+        <p class="msg ok" id="reviewMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="band paper-band">
+      <div id="qList" class="q-list"></div>
+    </div>
+  </section>
+
+  <!-- Library -->
+  <section class="view" id="view-library">
+    <div class="band">
+      <h1 class="h1">My exams</h1>
+      <div class="lib-tools"><input id="libSearch" type="search" placeholder="Search by title or subject" aria-label="Search exams"></div>
+      <div id="libList" class="lib-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Edit dialog -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 class="h2" id="modalTitle">Edit item</h2><button class="x" type="button" id="modalClose" aria-label="Close">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="modal" id="confirm" hidden>
+  <div class="modal-box small" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+    <p id="confirmText"></p>
+    <div class="row-end"><button class="btn ghost" type="button" id="confirmNo">Cancel</button><button class="btn danger" type="button" id="confirmYes">Delete</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="generator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
