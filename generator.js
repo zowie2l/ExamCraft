@@ -8,7 +8,7 @@
   const STOP = new Set(('a an the and or but if then than that this these those there here of in on at to for from by with as is are was were be been being it its into about over under between during before after above below up down out off again further once all any both each few more most other some such no nor not only own same so too very can will just should now also may might must shall would could do does did done has have had having he she they them his her their we you your our i me my which who whom whose what when where why how one two three because while').split(' '));
   const LINKS = ['is called', 'are called', 'is known as', 'are known as', 'refers to', 'refer to', 'is defined as', 'are defined as', 'means', 'is', 'are', 'was', 'were'];
   const LIST_CUES = /^(.{3,90}?)\s+(?:include|includes|included|are|consist of|consists of|such as|namely|can be classified into|is divided into|are divided into|are the following|has|have)\s*:?\s+(.+)$/i;
-  const BULLET = /^\s*(?:[-*•▪●–◦]|\(?\d{1,2}[.)]|\(?[a-hA-H][.)]|[ivx]{1,4}[.)])\s+/;
+  const BULLET = /^\s*(?:[-*•▪●–◦■□‣⁃➢➔→\uF0A7\uF0B7\uF0D8\uF076]|o(?=\s+[A-Z])|\(?\d{1,2}[.)]|\(?[a-hA-H][.)]|[ivx]{1,4}[.)])\s+/;
 
   const rand = (n) => Math.floor(Math.random() * n);
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -28,7 +28,7 @@
     for (let l of lines) {
       if (!l) { flush(); continue; }
       const g = l.replace(BULLET, '').match(/^([A-Z][\w'()\s/-]{1,48}?)\s*(?:[\u2013\u2014]|\s-\s)\s*(.{12,})$/);
-      if (g && words(g[1]).length <= 5) { flush(); paras.push(g[1].trim() + ' is ' + stripEnd(g[2]).replace(/^(it|this)\s+(is|refers to)\s+/i, '') + '.'); continue; }
+      if (g && words(g[1]).length <= 5) { flush(); paras.push(g[1].trim() + ' is ' + stripEnd(g[2]).replace(/^([A-Z])(?=[a-z])/, (c) => c.toLowerCase()).replace(/^(it|this)\s+(is|refers to)\s+/i, '') + '.'); continue; }
       if (BULLET.test(l)) { flush(); paras.push(l.replace(BULLET, '').trim() + (/[.!?]$/.test(l) ? '' : '.')); continue; }
       cur.push(l);
       if (/[.!?]["')\]]?$/.test(l) && l.length < 60) flush();

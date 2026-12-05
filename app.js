@@ -201,7 +201,7 @@ $('#createBtn').addEventListener('click', () => {
   S.manual = []; saveManual(); saveCurrent(); go('review');
 });
 function newExam(title, questions, mode) {
-  return { id: uid(), title, subject: '', grade: '', instructions: 'Read each item carefully before answering.', mode, createdAt: Date.now(), updatedAt: Date.now(), questions: questions.map((q) => Object.assign({}, q)) };
+  return { id: uid(), title, subject: '', grade: '', mode, createdAt: Date.now(), updatedAt: Date.now(), questions: questions.map((q) => Object.assign({}, q)) };
 }
 
 /* ---------- automatic ---------- */
@@ -352,7 +352,7 @@ $('#genBtn').addEventListener('click', () => {
 /* ---------- review ---------- */
 function renderReview() {
   const ex = S.current;
-  $('#exTitle').value = ex.title; $('#exSubject').value = ex.subject; $('#exGrade').value = ex.grade; $('#exInstr').value = ex.instructions;
+  $('#exTitle').value = ex.title; $('#exSubject').value = ex.subject || '';
   $('#reviewMsg').textContent = ex.note || '';
   $('#reviewMsg').classList.toggle('ok', !ex.note);
   drawQuestions();
@@ -360,6 +360,7 @@ function renderReview() {
 function drawQuestions() {
   const ex = S.current; const qs = ex.questions;
   const pts = qs.reduce((s, q) => s + (+q.points || 0), 0);
+  $('#exTotal').textContent = pts;
   $('#exStats').innerHTML = `<span class="stat"><b>${qs.length}</b> items</span><span class="stat"><b>${pts}</b> points</span>` +
     ORDER.filter((t) => qs.some((q) => q.type === t)).map((t) => `<span class="stat"><span class="tag ${TYPES[t].cls}" style="margin:0 6px 0 0">${TYPES[t].tag}</span><b>${qs.filter((q) => q.type === t).length}</b></span>`).join('');
   const list = $('#qList'); list.classList.toggle('key', $('#showKey').checked);
@@ -421,19 +422,28 @@ $('#qList').addEventListener('click', async (e) => {
   if (b.dataset.qup) move(+b.dataset.qup, -1);
   if (b.dataset.qdown) move(+b.dataset.qdown, 1);
 });
-[['#exTitle', 'title'], ['#exSubject', 'subject'], ['#exGrade', 'grade'], ['#exInstr', 'instructions']].forEach(([sel, k]) => $(sel).addEventListener('input', (e) => { S.current[k] = e.target.value; touch(); }));
+[['#exTitle', 'title'], ['#exSubject', 'subject']].forEach(([sel, k]) => $(sel).addEventListener('input', (e) => { S.current[k] = e.target.value; touch(); }));
 $('#showKey').addEventListener('change', drawQuestions);
 $('#addItemBtn').addEventListener('click', () => openEditor(null));
 $('#saveBtn').addEventListener('click', () => {
+  if (!needSubject()) return;
   const ex = S.current; ex.title = ex.title.trim() || 'Untitled exam'; ex.note = '';
   const i = S.exams.findIndex((x) => x.id === ex.id);
   const copy = JSON.parse(JSON.stringify(ex));
   if (i >= 0) S.exams[i] = copy; else S.exams.unshift(copy);
   saveExams(); saveCurrent(); $('#reviewMsg').classList.add('ok'); $('#reviewMsg').textContent = 'Saved to My exams.'; toast('Exam saved');
 });
-$('#printBtn').addEventListener('click', () => { try { window.print(); } catch { toast('Printing is not available here. Open the app in your browser to print.'); } });
+function needSubject() {
+  if ((S.current.subject || '').trim()) return true;
+  const i = $('#exSubject'); i.focus(); i.classList.add('need');
+  $('#reviewMsg').classList.remove('ok'); $('#reviewMsg').textContent = 'Type the subject first, then print or save.';
+  return false;
+}
+$('#exSubject').addEventListener('input', (e) => { if (e.target.value.trim()) { e.target.classList.remove('need'); if (/subject first/.test($('#reviewMsg').textContent)) $('#reviewMsg').textContent = ''; } });
+$('#printBtn').addEventListener('click', () => { if (!needSubject()) return; try { window.print(); } catch { toast('Printing is not available here. Open the app in your browser to print.'); } });
 function examText(ex, withKey) {
-  const out = [ex.title, [ex.subject, ex.grade].filter(Boolean).join(' · '), ex.instructions, ''];
+  const tot = ex.questions.reduce((s, q) => s + (+q.points || 0), 0);
+  const out = [ex.title, 'Subject: ' + (ex.subject || ''), 'Name: ______________________  Section: ____________  Date: ____________  Score: _____ / ' + tot, ''];
   let n = 0; const roman = ['I', 'II', 'III', 'IV'];
   ORDER.forEach((t) => {
     const g = ex.questions.filter((q) => q.type === t); if (!g.length) return;

@@ -178,11 +178,10 @@
     <div class="review-head band">
       <div class="paper-head">
         <input class="title-in" id="exTitle" aria-label="Exam title" placeholder="Exam title">
-        <div class="meta-row">
-          <label>Subject <input id="exSubject" placeholder="e.g. Science"></label>
-          <label>Grade / section <input id="exGrade" placeholder="e.g. Grade 5 Rizal"></label>
+        <label class="subj"><span>Subject:</span><input id="exSubject" placeholder="Type the subject before printing or saving"></label>
+        <div class="student-lines" aria-label="Lines students fill in">
+          <span class="sl-name">Name: <i></i></span><span>Section: <i></i></span><span>Date: <i></i></span><span class="sl-score">Score: <i></i> / <b id="exTotal">0</b></span>
         </div>
-        <textarea id="exInstr" rows="2" aria-label="Instructions" placeholder="General instructions for students"></textarea>
       </div>
       <div class="review-tools">
         <div class="stats" id="exStats"></div>

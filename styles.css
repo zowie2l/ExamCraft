@@ -199,8 +199,13 @@ input:focus, textarea:focus { border-color: var(--blue) }
 .paper-head { background: var(--paper); border-radius: 20px 20px 0 0; padding: 20px clamp(16px, 3vw, 28px); border-top: 14px solid var(--sun); display: grid; gap: 10px }
 .title-in { font-family: "Baloo 2", sans-serif; font-size: clamp(24px, 3.4vw, 36px); font-weight: 800; border-color: transparent; padding: 4px 8px; min-height: 0 }
 .title-in:hover { border-color: var(--line) }
-.meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-.meta-row label { display: grid; gap: 4px; font-weight: 800; font-size: 14px; color: var(--muted) }
+.subj { display: flex; align-items: center; gap: 10px; font-weight: 800 }
+.subj input { flex: 1 }
+.subj input.need { border-color: var(--coral); box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 25%, transparent) }
+.student-lines { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr; gap: 8px 18px; font-weight: 700; color: var(--muted) }
+.student-lines span { display: flex; align-items: flex-end; gap: 6px; white-space: nowrap }
+.student-lines i { flex: 1; border-bottom: 2px solid var(--line); min-width: 40px; height: 1.2em }
+.student-lines b { font-variant-numeric: tabular-nums }
 .review-tools { background: var(--paper); border-radius: 0 0 20px 20px; padding: 0 clamp(16px, 3vw, 28px) 18px; border-top: 2px dashed var(--line) }
 .stats { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 14px }
 .stat { background: var(--soft); border-radius: 12px; padding: 6px 12px; font-weight: 700; font-size: 15px; white-space: nowrap }
@@ -256,7 +261,8 @@ input:focus, textarea:focus { border-color: var(--blue) }
   .types { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 640px) {
-  .modes, .mixer, .meta-row, .q-opts { grid-template-columns: 1fr }
+  .modes, .mixer, .q-opts { grid-template-columns: 1fr }
+  .student-lines { grid-template-columns: 1fr 1fr } .sl-name { grid-column: 1 / -1 }
   .seg { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .q { grid-template-columns: auto 1fr; } .q-acts { grid-column: 1 / -1; display: flex; justify-content: flex-end }
   .brand span { display: none }
@@ -264,12 +270,33 @@ input:focus, textarea:focus { border-color: var(--blue) }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } .splash-art .lines line, .splash-art .ticks path { stroke-dashoffset: 0 } }
 
-/* Print: a clean test paper */
+/* Print: a compact test paper, about 10 to 15 items a page */
+@page { size: auto; margin: 12mm 14mm }
 @media print {
-  .top, .review-tools, .q-acts, .src, #splash, .toast, .back { display: none !important }
-  body { background: #fff; color: #000 } .view { display: none !important } #view-review.on { display: block !important }
-  .review-head { background: none; padding: 0 } .paper-head { border: 0; padding: 0 } .paper-head input, .paper-head textarea { border: 0; padding: 0; color: #000 }
-  .q { box-shadow: none; border: 0; border-bottom: 1px solid #ccc; border-radius: 0; background: none; break-inside: avoid; padding: 10px 0 }
-  .q-n { background: none; color: #000; border: 1px solid #000 }
-  .band { padding: 0 }
+  .top, .review-tools, .q-acts, .src, #splash, .toast, .back, .modal { display: none !important }
+  html, body { background: #fff !important; color: #000 !important; font-size: 10.5pt; line-height: 1.3 }
+  .view { display: none !important } #view-review.on { display: block !important; animation: none }
+  .band { padding: 0 !important } .band > * { max-width: none }
+  .review-head { background: none !important; padding: 0 }
+  .paper-head { border: 0; border-radius: 0; padding: 0 0 6pt; gap: 6pt; background: none; border-bottom: 1.5pt solid #000 }
+  .title-in { font-size: 15pt; padding: 0; border: 0; color: #000; text-align: center; min-height: 0; height: auto }
+  .subj { font-size: 10.5pt; color: #000 } .subj input { border: 0; padding: 0; min-height: 0; color: #000; font-weight: 700; font-size: 10.5pt; background: none }
+  .student-lines { color: #000; font-size: 10.5pt; gap: 4pt 14pt } .student-lines i { border-bottom: 1pt solid #000 }
+  .paper-band { padding-top: 6pt !important }
+  .q-list { gap: 0 }
+  .q-sec { font-size: 11pt; margin: 8pt 0 2pt; gap: 6pt; break-after: avoid }
+  .q-sec .tag { background: none !important; color: #000 !important; padding: 0; font-size: 11pt; margin: 0 }
+  .q-sec .tag::after { content: "." }
+  .q-sec small { font-size: 9.5pt; color: #000; font-style: italic }
+  .q { display: grid; grid-template-columns: 18pt 1fr; gap: 0 4pt; box-shadow: none; border: 0; border-radius: 0; background: none; padding: 3pt 0; break-inside: avoid }
+  .q-n { width: auto; height: auto; background: none !important; color: #000 !important; border: 0; font: 700 10.5pt Nunito, sans-serif; display: block; text-align: right; padding-right: 2pt }
+  .q-n::after { content: "." }
+  .q-text { font-size: 10.5pt; font-weight: 600; margin: 0 0 2pt }
+  .q-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10pt; font-size: 10pt }
+  .q-opts li { padding: 0; background: none !important; color: #000 !important; font-weight: 400 !important }
+  .blank-line { width: 120pt; border-bottom: 1pt solid #000; margin: 2pt 0 0 }
+  .enum-blanks { font-size: 10pt; padding-left: 16pt; color: #000; columns: 2; margin: 0 }
+  .ans { display: none !important }
+  .key .ans { display: block !important; background: none; color: #000; padding: 0; font-size: 9.5pt; text-decoration: underline }
+  .key .q-opts li.right { text-decoration: underline; font-weight: 700 !important }
 }

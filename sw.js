@@ -1,5 +1,5 @@
 // Offline cache so ExamCraft opens like an app, even without internet.
-const CACHE = 'examcraft-v1';
+const CACHE = 'examcraft-v2';
 const FILES = ['./', './index.html', './styles.css', './app.js', './generator.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './vendor/pdf.min.js', './vendor/pdf.worker.min.js', './vendor/mammoth.browser.min.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
